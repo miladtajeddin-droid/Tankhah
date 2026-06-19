@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تنخواه">
+<meta name="mobile-web-app-capable" content="yes">
+<title>تنخواه کارگاه</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap');
+:root {
+  --bg:#0f1923;--surface:#1a2838;--surface2:#243447;--border:#2e4057;
+  --accent:#e8a030;--text:#e8edf2;--muted:#7a9bb5;
+  --danger:#e05252;--success:#4caf82;
+  --c1:#5b8dd9;--c2:#e07b4a;--c3:#7bc47a;--c4:#b07de8;--c5:#e8a030;--c6:#4caf82;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom);}
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:max(14px,env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.header-title{font-size:16px;font-weight:700;color:var(--accent);}
+.header-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.balance-label{font-size:10px;color:var(--muted);text-align:left;}
+.balance-amount{font-size:18px;font-weight:700;color:var(--success);direction:ltr;text-align:left;}
+.balance-amount.low{color:var(--danger);}
+/* NAV */
+.nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);}
+.nav-tab{flex:1;padding:11px 4px;text-align:center;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* PAGES */
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.card-title{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:12px;letter-spacing:.05em;}
+/* FORM */
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-top:12px;}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:14px;outline:none;transition:border .2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+input[type="number"]{direction:ltr;text-align:right;}
+textarea{resize:none;height:65px;}
+/* JALALI DATE INPUT */
+.jdate-wrap{position:relative;}
+.jdate-display{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.jdate-display:focus{border-color:var(--accent);}
+.jdate-picker{display:none;position:absolute;top:calc(100% + 6px);right:0;left:0;background:var(--surface2);border:1px solid var(--border);border-radius:10px;z-index:300;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+.jdate-picker.open{display:block;}
+.jdate-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.jdate-nav-btn{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 10px;cursor:pointer;font-size:13px;}
+.jdate-month-year{font-size:13px;font-weight:600;}
+.jdate-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.jdate-dow{font-size:10px;color:var(--muted);text-align:center;padding:3px 0;}
+.jdate-day{font-size:12px;text-align:center;padding:6px 2px;border-radius:6px;cursor:pointer;transition:background .15s;}
+.jdate-day:hover{background:var(--border);}
+.jdate-day.today{color:var(--accent);font-weight:700;}
+.jdate-day.selected{background:var(--accent);color:#0f1923;font-weight:700;}
+.jdate-day.empty{cursor:default;}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:8px;font-family:'Vazirmatn',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;width:100%;margin-top:12px;}
+.btn-primary{background:var(--accent);color:#0f1923;}
+.btn-primary:active{opacity:.85;transform:scale(.98);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);margin-top:8px;}
+.btn-success{background:transparent;border:1px solid var(--success);color:var(--success);margin-top:8px;}
+.btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);margin-top:8px;}
+/* CAT CHIPS */
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.cat-chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .15s;background:var(--bg);}
+.cat-chip.selected{border-color:currentColor;}
+.cat-chip[data-cat="مصالح"]{color:var(--c1);}
+.cat-chip[data-cat="دستمزد"]{color:var(--c2);}
+.cat-chip[data-cat="حمل‌ونقل"]{color:var(--c3);}
+.cat-chip[data-cat="ماشین‌آلات"]{color:var(--c4);}
+.cat-chip[data-cat="متفرقه"]{color:var(--c5);}
+.cat-chip.selected[data-cat="مصالح"]{background:rgba(91,141,217,.12);}
+.cat-chip.selected[data-cat="دستمزد"]{background:rgba(224,123,74,.12);}
+.cat-chip.selected[data-cat="حمل‌ونقل"]{background:rgba(123,196,122,.12);}
+.cat-chip.selected[data-cat="ماشین‌آلات"]{background:rgba(176,125,232,.12);}
+.cat-chip.selected[data-cat="متفرقه"]{background:rgba(232,160,48,.12);}
+/* TX ITEM */
+.tx-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.tx-item:last-child{border-bottom:none;}
+.tx-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+.tx-amount{font-size:13px;font-weight:700;direction:ltr;flex-shrink:0;}
+.tx-amount.expense{color:var(--danger);}
+.tx-amount.income{color:var(--success);}
+.tx-actions{display:flex;gap:4px;flex-shrink:0;}
+.tx-btn{width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.tx-btn:active{background:var(--border);}
+/* STATS */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.stat-value{font-size:15px;font-weight:700;direction:ltr;}
+/* CAT BAR */
+.cat-bar-row{margin-bottom:12px;}
+.cat-bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.cat-bar-track{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.cat-bar-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s ease;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:var(--success);color:var(--success);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:16px 16px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));width:100%;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:var(--bg);border:none;color:var(--muted);font-size:18px;width:32px;height:32px;border-radius:8px;cursor:pointer;}
+/* REPORT */
+.report-header{background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px;text-align:center;}
+.report-title{font-size:18px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.report-date{font-size:12px;color:var(--muted);}
+.rtable{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.rtable th{background:var(--bg);padding:8px 8px;text-align:right;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);}
+.rtable td{padding:8px 8px;border-bottom:1px solid var(--border);}
+.rtable tr:last-child td{border-bottom:none;}
+/* DEPOSIT AREA */
+.deposit-area{background:rgba(76,175,130,.06);border:1px solid rgba(76,175,130,.2);border-radius:10px;padding:16px;margin-bottom:14px;}
+.deposit-title{font-size:12px;font-weight:600;color:var(--success);margin-bottom:10px;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:8px;}
+/* IOS BANNER */
+.ios-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:14px 16px calc(14px + env(safe-area-inset-bottom));z-index:500;}
+.ios-banner-inner{display:flex;align-items:center;gap:12px;}
+/* DATA SECTION */
+.data-row{display:flex;gap:8px;}
+.data-row .btn{margin-top:0;flex:1;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">⚒ تنخواه کارگاه</div>
+    <div class="header-sub">مدیریت مالی کارگاه</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button onclick="document.getElementById('install-modal').classList.add('open')" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:11px;padding:5px 8px;cursor:pointer;font-family:'Vazirmatn',sans-serif">📲 نصب</button>
+    <div>
+      <div class="balance-label">موجودی</div>
+      <div class="balance-amount" id="header-balance">۰ تومان</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showTab('home',this)">🏠 خانه</div>
+  <div class="nav-tab" onclick="showTab('add',this)">➕ ثبت</div>
+  <div class="nav-tab" onclick="showTab('history',this)">📋 تاریخچه</div>
+  <div class="nav-tab" onclick="showTab('report',this)">📊 گزارش</div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">کل دریافتی</div>
+      <div class="stat-value" style="color:var(--success)" id="stat-income">۰</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">کل هزینه</div>
+      <div class="stat-value" style="color:var(--danger)" id="stat-expense">۰</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">هزینه به تفکیک دسته‌بندی</div>
+    <div id="cat-breakdown"><div class="empty"><div class="empty-icon">📊</div>هنوز هزینه‌ای ثبت نشده</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">آخرین تراکنش‌ها</div>
+    <div id="recent-txs"><div class="empty"><div class="empty-icon">📭</div>تراکنشی وجود ندارد</div></div>
+  </div>
+</div>
+
+<!-- ADD -->
+<div class="page" id="page-add">
+  <div class="deposit-area">
+    <div class="deposit-title">💰 واریز به تنخواه</div>
+    <label>مبلغ واریزی (تومان)</label>
+    <input type="number" id="dep-amount" placeholder="مثلاً ۵۰۰۰۰۰۰" inputmode="numeric">
+    <label>توضیح (اختیاری)</label>
+    <input type="text" id="dep-desc" placeholder="مثلاً دریافت از کارفرما">
+    <button class="btn btn-success" onclick="addDeposit()">+ ثبت واریز</button>
+  </div>
+  <div class="divider"></div>
+  <div class="card">
+    <div class="card-title">ثبت هزینه جدید</div>
+    <label>دسته‌بندی</label>
+    <div class="cat-chips">
+      <div class="cat-chip selected" data-cat="مصالح" onclick="selCat(this)">🧱 مصالح</div>
+      <div class="cat-chip" data-cat="دستمزد" onclick="selCat(this)">👷 دستمزد</div>
+      <div class="cat-chip" data-cat="حمل‌ونقل" onclick="selCat(this)">🚛 حمل‌ونقل</div>
+      <div class="cat-chip" data-cat="ماشین‌آلات" onclick="selCat(this)">🔧 ماشین‌آلات</div>
+      <div class="cat-chip" data-cat="متفرقه" onclick="selCat(this)">📦 متفرقه</div>
+    </div>
+    <label>مبلغ (تومان)</label>
+    <input type="number" id="exp-amount" placeholder="مثلاً ۲۵۰۰۰۰" inputmode="numeric">
+    <label>شرح هزینه</label>
+    <input type="text" id="exp-desc" placeholder="مثلاً خرید سیمان ۵۰ کیسه">
+    <label>تاریخ</label>
+    <div class="jdate-wrap">
+      <div class="jdate-display" id="exp-date-display" onclick="openPicker('exp')">
+        <span id="exp-date-label">امروز</span><span>📅</span>
+      </div>
+      <div class="jdate-picker" id="exp-date-picker"></div>
+    </div>
+    <input type="hidden" id="exp-date-val">
+    <label>توضیحات بیشتر (اختیاری)</label>
+    <textarea id="exp-note" placeholder="هر توضیح اضافه‌ای..."></textarea>
+    <button class="btn btn-primary" onclick="addExpense()">ثبت هزینه</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <div class="card" style="padding:10px 16px;">
+    <select id="filter-cat" onchange="renderHistory()">
+      <option value="">همه دسته‌بندی‌ها</option>
+      <option value="مصالح">🧱 مصالح</option>
+      <option value="دستمزد">👷 دستمزد</option>
+      <option value="حمل‌ونقل">🚛 حمل‌ونقل</option>
+      <option value="ماشین‌آلات">🔧 ماشین‌آلات</option>
+      <option value="متفرقه">📦 متفرقه</option>
+      <option value="واریز">💰 واریزی‌ها</option>
+    </select>
+  </div>
+  <div class="card" id="history-list">
+    <div class="empty"><div class="empty-icon">📭</div>تراکنشی پیدا نشد</div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="page" id="page-report">
+  <div class="report-header">
+    <div class="report-title">📄 گزارش تنخواه</div>
+    <div class="report-date" id="report-range">—</div>
+  </div>
+  <div class="card">
+    <div class="card-title">خلاصه مالی</div>
+    <table class="rtable"><tbody id="report-summary"></tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title">ریز هزینه‌ها</div>
+    <table class="rtable">
+      <thead><tr><th>تاریخ</th><th>شرح</th><th>دسته</th><th>مبلغ</th></tr></thead>
+      <tbody id="report-body"></tbody>
+    </table>
+  </div>
+  <button class="btn btn-outline" onclick="copyReport()">📋 کپی گزارش متنی</button>
+  <div class="divider"></div>
+  <div class="card">
+    <div class="card-title">💾 ذخیره و بازیابی داده‌ها</div>
+    <div class="data-row">
+      <button class="btn btn-outline" onclick="exportData()" style="color:var(--accent);border-color:var(--accent)">⬇ خروجی JSON</button>
+      <button class="btn btn-outline" onclick="document.getElementById('import-file').click()" style="color:var(--c1);border-color:var(--c1)">⬆ وارد کردن</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn btn-danger" onclick="clearAll()">🗑 پاک کردن همه داده‌ها</button>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-title-text">ویرایش تراکنش</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:12px">🗑</div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:8px">حذف تراکنش</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">این تراکنش حذف شود؟ برگشت‌پذیر نیست.</div>
+    <button class="btn btn-danger" style="margin-top:0" onclick="confirmDelete()">بله، حذف شود</button>
+    <button class="btn btn-outline" onclick="cancelDelete()">انصراف</button>
+  </div>
+</div>
+
+<!-- iOS INSTALL GUIDE MODAL -->
+<div class="modal-overlay" id="install-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>نصب روی هوم‌اسکرین</span>
+      <button class="modal-close" onclick="document.getElementById('install-modal').classList.remove('open')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;padding-bottom:8px">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="background:var(--accent);color:#0f1923;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">۱</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">فایل رو در Safari باز کن</div>
+          <div style="font-size:12px;color:var(--muted)">فایل HTML رو از Files یا ایمیل دانلود کن. انگشتت رو نگه دار و <strong style="color:var(--text)">Open in Safari</strong> رو انتخاب کن.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="background:var(--accent);color:#0f1923;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">۲</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">دکمه اشتراک‌گذاری رو بزن</div>
+          <div style="font-size:12px;color:var(--muted)">پایین صفحه Safari دکمه <strong style="color:var(--text)">□↑</strong> رو پیدا کن و بزن.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="background:var(--accent);color:#0f1923;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">۳</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Add to Home Screen</div>
+          <div style="font-size:12px;color:var(--muted)">توی منوی باز‌شده به پایین اسکرول کن و <strong style="color:var(--accent)">Add to Home Screen</strong> رو بزن.</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="background:var(--success);color:#0f1923;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">✓</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Add رو بزن</div>
+          <div style="font-size:12px;color:var(--muted)">بالا سمت راست <strong style="color:var(--accent)">Add</strong> رو بزن. اپ روی هوم‌اسکرین نصب میشه!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR ALL MODAL -->
+<div class="modal-overlay" id="clearall-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:12px">⚠️</div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:8px">پاک کردن همه داده‌ها</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">همه تراکنش‌ها حذف می‌شوند. این عمل برگشت‌پذیر نیست.</div>
+    <button class="btn btn-danger" style="margin-top:0" onclick="confirmClearAll()">بله، همه پاک شود</button>
+    <button class="btn btn-outline" onclick="document.getElementById('clearall-modal').classList.remove('open')">انصراف</button>
+  </div>
+</div>
+
+<!-- iOS Banner -->
+<div class="ios-banner" id="ios-banner">
+  <div class="ios-banner-inner">
+    <div style="font-size:30px">⚒</div>
+    <div style="flex:1" onclick="document.getElementById('install-modal').classList.add('open');closeBanner()">
+      <div style="font-size:13px;font-weight:600">نصب روی هوم‌اسکرین</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px">برای راهنمای نصب اینجا بزن ←</div>
+    </div>
+    <button onclick="closeBanner()" style="background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer">×</button>
+  </div>
+</div>
+
+<script>
+// ─── JALALI UTILS ───────────────────────────────────────────────
+const J = {
+  isLeap(y){return[1,5,9,13,17,22,26,30].includes(y%33);},
+  monthDays(y,m){return m<=6?31:m<=11?30:this.isLeap(y)?30:29;},
+  monthNames:['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],
+  // Gregorian → Jalali (Borkowski algorithm)
+  toJalali(gy,gm,gd){
+    const g_days_in_month=[0,31,28,31,30,31,30,31,31,30,31,30,31];
+    const j_days_in_month=[0,31,31,31,31,31,31,30,30,30,30,30,29];
+    let jy,jm,jd,g_day_no,j_day_no,j_np,i;
+    gy-=1600; gm-=1; gd-=1;
+    g_day_no=365*gy+Math.floor((gy+3)/4)-Math.floor((gy+99)/100)+Math.floor((gy+399)/400);
+    for(i=0;i<gm;i++) g_day_no+=g_days_in_month[i+1];
+    if(gm>1&&((gy%4===0&&gy%100!==0)||(gy%400===0))) g_day_no++;
+    g_day_no+=gd;
+    j_day_no=g_day_no-79;
+    j_np=Math.floor(j_day_no/12053); j_day_no%=12053;
+    jy=979+33*j_np+4*Math.floor(j_day_no/1461);
+    j_day_no%=1461;
+    if(j_day_no>=366){jy+=Math.floor((j_day_no-1)/365);j_day_no=(j_day_no-1)%365;}
+    for(i=0;i<11&&j_day_no>=j_days_in_month[i+1];i++) j_day_no-=j_days_in_month[i+1];
+    jm=i+1; jd=j_day_no+1;
+    return[jy,jm,jd];
+  },
+  // Jalali → Gregorian
+  toGregorian(jy,jm,jd){
+    const g_days_in_month=[0,31,28,31,30,31,30,31,31,30,31,30,31];
+    const j_days_in_month=[0,31,31,31,31,31,31,30,30,30,30,30,29];
+    let gy,gm,gd,g_day_no,j_day_no,leap,i;
+    jy-=979; jm-=1; jd-=1;
+    j_day_no=365*jy+Math.floor(jy/4)+j_days_in_month.slice(1,jm+1).reduce((a,b)=>a+b,0)+jd;
+    // add leap days for passed years
+    for(i=0;i<jm;i++) j_day_no+=j_days_in_month[i+1];
+    // recompute properly
+    j_day_no=365*jy+Math.floor(jy/4);
+    for(i=0;i<jm;i++) j_day_no+=j_days_in_month[i+1];
+    j_day_no+=jd;
+    g_day_no=j_day_no+79;
+    gy=1600+400*Math.floor(g_day_no/146097); g_day_no=g_day_no%146097;
+    leap=true;
+    if(g_day_no>=36525){g_day_no--;gy+=100*Math.floor(g_day_no/36524);g_day_no=g_day_no%36524;if(g_day_no>=365)g_day_no++;else leap=false;}
+    gy+=4*Math.floor(g_day_no/1461); g_day_no%=1461;
+    if(g_day_no>=366){leap=false;g_day_no--;gy+=Math.floor(g_day_no/365);g_day_no=g_day_no%365;}
+    for(i=0;g_day_no>=(i===1&&leap?29:g_days_in_month[i+1]);i++) g_day_no-=(i===1&&leap?29:g_days_in_month[i+1]);
+    gm=i+1; gd=g_day_no+1;
+    return[gy,gm,gd];
+  },
+  today(){
+    const d=new Date();
+    return this.toJalali(d.getFullYear(),d.getMonth()+1,d.getDate());
+  },
+  isoToJalali(iso){
+    if(!iso)return this.today();
+    const[y,m,d]=iso.split('-').map(Number);
+    return this.toJalali(y,m,d);
+  },
+  jalaliToIso(jy,jm,jd){
+    const[gy,gm,gd]=this.toGregorian(jy,jm,jd);
+    return`${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;
+  },
+  format(iso){
+    if(!iso)return'';
+    const[jy,jm,jd]=this.isoToJalali(iso);
+    return`${toF(jd)} ${this.monthNames[jm-1]} ${toF(jy)}`;
+  }
+};
+
+// ─── PICKER STATE ────────────────────────────────────────────────
+const pickers={};
+let activePicker=null;
+
+function openPicker(id){
+  if(!pickers[id]){
+    const[jy,jm]=J.today();
+    pickers[id]={y:jy,m:jm};
+  }
+  activePicker=id;
+  renderPicker(id);
+  document.getElementById(id+'-date-picker').classList.add('open');
+  document.addEventListener('click',outsidePickerClick,{once:false,capture:true});
+}
+
+function outsidePickerClick(e){
+  if(activePicker){
+    const picker=document.getElementById(activePicker+'-date-picker');
+    const display=document.getElementById(activePicker+'-date-display');
+    if(!picker.contains(e.target)&&!display.contains(e.target)){
+      closePicker();
+    }
+  }
+}
+
+function closePicker(){
+  if(activePicker){
+    document.getElementById(activePicker+'-date-picker').classList.remove('open');
+    activePicker=null;
+  }
+  document.removeEventListener('click',outsidePickerClick,true);
+}
+
+function renderPicker(id){
+  const p=pickers[id];
+  const[ty,tm,td]=J.today();
+  const selIso=document.getElementById(id+'-date-val').value;
+  const sel=selIso?J.isoToJalali(selIso):null;
+  // day of week for 1st of month (0=sat)
+  const[gy1,gm1,gd1]=J.toGregorian(p.y,p.m,1);
+  const dow=(new Date(gy1,gm1-1,gd1).getDay()+1)%7; // sat=0
+  const totalDays=J.monthDays(p.y,p.m);
+  let html=`<div class="jdate-nav">
+    <button class="jdate-nav-btn" onclick="pickerNav('${id}',-1)">›</button>
+    <div class="jdate-month-year">${J.monthNames[p.m-1]} ${toF(p.y)}</div>
+    <button class="jdate-nav-btn" onclick="pickerNav('${id}',1)">‹</button>
+  </div>
+  <div class="jdate-grid">
+    <div class="jdate-dow">ش</div><div class="jdate-dow">ی</div><div class="jdate-dow">د</div>
+    <div class="jdate-dow">س</div><div class="jdate-dow">چ</div><div class="jdate-dow">پ</div>
+    <div class="jdate-dow">ج</div>`;
+  for(let i=0;i<dow;i++)html+=`<div class="jdate-day empty"></div>`;
+  for(let d=1;d<=totalDays;d++){
+    const isToday=p.y===ty&&p.m===tm&&d===td;
+    const isSel=sel&&p.y===sel[0]&&p.m===sel[1]&&d===sel[2];
+    let cls='jdate-day';
+    if(isToday)cls+=' today';
+    if(isSel)cls+=' selected';
+    html+=`<div class="${cls}" onclick="pickDay('${id}',${d})">${toF(d)}</div>`;
+  }
+  html+=`</div>`;
+  document.getElementById(id+'-date-picker').innerHTML=html;
+}
+
+function pickerNav(id,dir){
+  event.stopPropagation();
+  const p=pickers[id];
+  p.m+=dir;
+  if(p.m>12){p.m=1;p.y++;}
+  if(p.m<1){p.m=12;p.y--;}
+  renderPicker(id);
+}
+
+function pickDay(id,d){
+  event.stopPropagation();
+  const p=pickers[id];
+  const iso=J.jalaliToIso(p.y,p.m,d);
+  document.getElementById(id+'-date-val').value=iso;
+  document.getElementById(id+'-date-label').textContent=J.format(iso);
+  closePicker();
+}
+
+// ─── APP STATE ───────────────────────────────────────────────────
+let txs=JSON.parse(localStorage.getItem('tankhah_tx')||'[]');
+let selCatVal='مصالح';
+let editId=null;
+
+const catColors={'مصالح':'#5b8dd9','دستمزد':'#e07b4a','حمل‌ونقل':'#7bc47a','ماشین‌آلات':'#b07de8','متفرقه':'#e8a030','واریز':'#4caf82'};
+
+function save(){localStorage.setItem('tankhah_tx',JSON.stringify(txs));}
+
+function toF(n){return n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+
+function fmtAmt(n){return toF(Math.abs(n).toLocaleString('en'))+' تومان';}
+
+function getBalance(){return txs.reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);}
+
+function updateHeader(){
+  const bal=getBalance();
+  const el=document.getElementById('header-balance');
+  el.textContent=fmtAmt(bal);
+  el.className='balance-amount'+(bal<0?' low':'');
+}
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function showTab(tab,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  el.classList.add('active');
+  if(tab==='home')renderHome();
+  if(tab==='history')renderHistory();
+  if(tab==='report')renderReport();
+}
+
+function selCat(el){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');selCatVal=el.dataset.cat;
+}
+
+// ─── INIT DATE ───────────────────────────────────────────────────
+function initExpDate(){
+  const[jy,jm,jd]=J.today();
+  const iso=J.jalaliToIso(jy,jm,jd);
+  document.getElementById('exp-date-val').value=iso;
+  document.getElementById('exp-date-label').textContent='امروز';
+  pickers['exp']={y:jy,m:jm};
+}
+
+// ─── ADD DEPOSIT ─────────────────────────────────────────────────
+function addDeposit(){
+  const amt=parseInt(document.getElementById('dep-amount').value);
+  const desc=document.getElementById('dep-desc').value.trim()||'واریز به تنخواه';
+  if(!amt||amt<=0){showToast('مبلغ را وارد کنید','error');return;}
+  const[jy,jm,jd]=J.today();
+  txs.unshift({id:Date.now(),type:'income',amount:amt,desc,cat:'واریز',date:J.jalaliToIso(jy,jm,jd),note:''});
+  save();updateHeader();
+  document.getElementById('dep-amount').value='';
+  document.getElementById('dep-desc').value='';
+  showToast('واریز ثبت شد ✓');
+  renderHome();
+}
+
+// ─── ADD EXPENSE ─────────────────────────────────────────────────
+function addExpense(){
+  const amt=parseInt(document.getElementById('exp-amount').value);
+  const desc=document.getElementById('exp-desc').value.trim();
+  const date=document.getElementById('exp-date-val').value;
+  const note=document.getElementById('exp-note').value.trim();
+  if(!amt||amt<=0){showToast('مبلغ را وارد کنید','error');return;}
+  if(!desc){showToast('شرح هزینه را وارد کنید','error');return;}
+  txs.unshift({id:Date.now(),type:'expense',amount:amt,desc,cat:selCatVal,date,note});
+  save();updateHeader();
+  document.getElementById('exp-amount').value='';
+  document.getElementById('exp-desc').value='';
+  document.getElementById('exp-note').value='';
+  initExpDate();
+  showToast('هزینه ثبت شد ✓');
+  showTab('home',document.querySelector('.nav-tab'));
+  renderHome();
+}
+
+// ─── DELETE ──────────────────────────────────────────────────────
+let deleteTargetId=null;
+function deleteTx(id){
+  deleteTargetId=id;
+  document.getElementById('delete-modal').classList.add('open');
+}
+function confirmDelete(){
+  if(!deleteTargetId)return;
+  txs=txs.filter(t=>t.id!==deleteTargetId);
+  deleteTargetId=null;
+  document.getElementById('delete-modal').classList.remove('open');
+  save();updateHeader();renderHistory();renderHome();
+  showToast('حذف شد');
+}
+function cancelDelete(){
+  deleteTargetId=null;
+  document.getElementById('delete-modal').classList.remove('open');
+}
+
+// ─── EDIT MODAL ──────────────────────────────────────────────────
+function openEdit(id){
+  const t=txs.find(x=>x.id===id);
+  if(!t)return;
+  editId=id;
+  document.getElementById('modal-title-text').textContent=t.type==='income'?'ویرایش واریز':'ویرایش هزینه';
+  // init picker for edit with correct jalali date
+  const[jy,jm,jd]=J.isoToJalali(t.date);
+  pickers['edit']={y:jy,m:jm};
+  const catEmoji={مصالح:'🧱',دستمزد:'👷','حمل‌ونقل':'🚛','ماشین‌آلات':'🔧',متفرقه:'📦'};
+  let catHtml='';
+  if(t.type==='expense'){
+    catHtml=`<label>دسته‌بندی</label><div class="cat-chips">
+      ${['مصالح','دستمزد','حمل‌ونقل','ماشین‌آلات','متفرقه'].map(c=>`<div class="cat-chip${t.cat===c?' selected':''}" data-cat="${c}" onclick="selEditCat(this)">${catEmoji[c]} ${c}</div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('modal-body').innerHTML=`
+    ${catHtml}
+    <label>مبلغ (تومان)</label>
+    <input type="number" id="edit-amount" value="${t.amount}" inputmode="numeric">
+    <label>شرح</label>
+    <input type="text" id="edit-desc" value="${t.desc.replace(/"/g,'&quot;')}">
+    <label>تاریخ</label>
+    <div class="jdate-wrap">
+      <div class="jdate-display" id="edit-date-display" onclick="openPicker('edit')">
+        <span id="edit-date-label">${J.format(t.date)}</span><span>📅</span>
+      </div>
+      <div class="jdate-picker" id="edit-date-picker"></div>
+    </div>
+    <input type="hidden" id="edit-date-val" value="${t.date}">
+    <label>توضیحات</label>
+    <textarea id="edit-note">${t.note||''}</textarea>
+    <button class="btn btn-primary" onclick="saveEdit()">ذخیره تغییرات</button>
+  `;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function selEditCat(el){
+  document.querySelectorAll('#modal-body .cat-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveEdit(){
+  const t=txs.find(x=>x.id===editId);
+  if(!t)return;
+  const amt=parseInt(document.getElementById('edit-amount').value);
+  const desc=document.getElementById('edit-desc').value.trim();
+  const date=document.getElementById('edit-date-val').value;
+  const note=document.getElementById('edit-note').value.trim();
+  if(!amt||amt<=0){showToast('مبلغ را وارد کنید','error');return;}
+  if(!desc){showToast('شرح را وارد کنید','error');return;}
+  t.amount=amt;t.desc=desc;t.date=date;t.note=note;
+  if(t.type==='expense'){
+    const selEl=document.querySelector('#modal-body .cat-chip.selected');
+    if(selEl)t.cat=selEl.dataset.cat;
+  }
+  save();updateHeader();closeModal();renderHistory();renderHome();
+  showToast('ویرایش ذخیره شد ✓');
+}
+
+function closeModal(){
+  document.getElementById('edit-modal').classList.remove('open');
+  editId=null;
+}
+
+// ─── RENDER TX ITEM ──────────────────────────────────────────────
+function renderTxItem(t){
+  const color=catColors[t.cat]||'#aaa';
+  const cls=t.type==='income'?'income':'expense';
+  const sign=t.type==='income'?'+':'-';
+  return`<div class="tx-item">
+    <div class="tx-dot" style="background:${color}"></div>
+    <div class="tx-info">
+      <div class="tx-desc">${t.desc}</div>
+      <div class="tx-meta">${t.cat} · ${J.format(t.date)}</div>
+    </div>
+    <div class="tx-amount ${cls}">${sign}${fmtAmt(t.amount)}</div>
+    <div class="tx-actions">
+      <button class="tx-btn" onclick="openEdit(${t.id})" title="ویرایش">✏️</button>
+      <button class="tx-btn" onclick="deleteTx(${t.id})" title="حذف">🗑</button>
+    </div>
+  </div>`;
+}
+
+// ─── RENDER HOME ─────────────────────────────────────────────────
+function renderHome(){
+  updateHeader();
+  const expenses=txs.filter(t=>t.type==='expense');
+  const totalIn=txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const totalEx=expenses.reduce((s,t)=>s+t.amount,0);
+  document.getElementById('stat-income').textContent=fmtAmt(totalIn);
+  document.getElementById('stat-expense').textContent=fmtAmt(totalEx);
+  const cats={};
+  expenses.forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.amount;});
+  const maxV=Math.max(...Object.values(cats),1);
+  const bdEl=document.getElementById('cat-breakdown');
+  if(!Object.keys(cats).length){
+    bdEl.innerHTML='<div class="empty"><div class="empty-icon">📊</div>هنوز هزینه‌ای ثبت نشده</div>';
+  }else{
+    bdEl.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`
+      <div class="cat-bar-row">
+        <div class="cat-bar-label"><span style="color:${catColors[c]}">${c}</span><span>${fmtAmt(v)}</span></div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${(v/maxV*100).toFixed(1)}%;background:${catColors[c]}"></div></div>
+      </div>`).join('');
+  }
+  const recEl=document.getElementById('recent-txs');
+  const rec=txs.slice(0,5);
+  recEl.innerHTML=rec.length?rec.map(renderTxItem).join(''):'<div class="empty"><div class="empty-icon">📭</div>تراکنشی وجود ندارد</div>';
+}
+
+// ─── RENDER HISTORY ──────────────────────────────────────────────
+function renderHistory(){
+  const f=document.getElementById('filter-cat').value;
+  const filtered=f?txs.filter(t=>t.cat===f):txs;
+  const el=document.getElementById('history-list');
+  el.innerHTML=filtered.length?filtered.map(renderTxItem).join(''):'<div class="empty"><div class="empty-icon">📭</div>تراکنشی پیدا نشد</div>';
+}
+
+// ─── RENDER REPORT ───────────────────────────────────────────────
+function renderReport(){
+  const expenses=txs.filter(t=>t.type==='expense');
+  const totalIn=txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const totalEx=expenses.reduce((s,t)=>s+t.amount,0);
+  const bal=totalIn-totalEx;
+  const dates=txs.map(t=>t.date).sort();
+  document.getElementById('report-range').textContent=dates.length?`از ${J.format(dates[0])} تا ${J.format(dates[dates.length-1])}`:'—';
+  document.getElementById('report-summary').innerHTML=`
+    <tr><td>کل واریزی</td><td style="color:var(--success);direction:ltr;text-align:left">${fmtAmt(totalIn)}</td></tr>
+    <tr><td>کل هزینه</td><td style="color:var(--danger);direction:ltr;text-align:left">${fmtAmt(totalEx)}</td></tr>
+    <tr style="font-weight:700"><td>مانده تنخواه</td><td style="color:${bal>=0?'var(--success)':'var(--danger)'};direction:ltr;text-align:left">${fmtAmt(bal)}</td></tr>`;
+  const tbody=document.getElementById('report-body');
+  tbody.innerHTML=expenses.length?expenses.map(t=>`
+    <tr>
+      <td>${J.format(t.date)}</td>
+      <td>${t.desc}</td>
+      <td style="color:${catColors[t.cat]}">${t.cat}</td>
+      <td style="direction:ltr;text-align:left;color:var(--danger)">${fmtAmt(t.amount)}</td>
+    </tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">هزینه‌ای ثبت نشده</td></tr>';
+}
+
+// ─── COPY REPORT ─────────────────────────────────────────────────
+function copyReport(){
+  const expenses=txs.filter(t=>t.type==='expense');
+  const totalIn=txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const totalEx=expenses.reduce((s,t)=>s+t.amount,0);
+  const bal=totalIn-totalEx;
+  let txt=`گزارش تنخواه کارگاه\n`;
+  txt+=`تاریخ: ${J.format(J.jalaliToIso(...J.today()))}\n`;
+  txt+=`─────────────────\n`;
+  txt+=`کل واریزی: ${totalIn.toLocaleString('en')} تومان\n`;
+  txt+=`کل هزینه: ${totalEx.toLocaleString('en')} تومان\n`;
+  txt+=`مانده: ${bal.toLocaleString('en')} تومان\n`;
+  txt+=`─────────────────\n`;
+  expenses.forEach(t=>{txt+=`• ${J.format(t.date)} | ${t.desc} | ${t.cat} | ${t.amount.toLocaleString('en')} تومان\n`;});
+  navigator.clipboard.writeText(txt).then(()=>showToast('گزارش کپی شد ✓')).catch(()=>showToast('خطا در کپی','error'));
+}
+
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────
+function exportData(){
+  const data=JSON.stringify({version:1,exported:new Date().toISOString(),transactions:txs},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const[jy,jm,jd]=J.today();
+  a.download=`tankhah-${jy}-${jm}-${jd}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('فایل ذخیره شد ✓');
+}
+
+function importData(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      const imported=data.transactions||data;
+      if(!Array.isArray(imported))throw new Error('فرمت اشتباه');
+      if(confirm(`${imported.length} تراکنش پیدا شد. جایگزین داده‌های فعلی شود؟`)){
+        txs=imported;save();updateHeader();renderHome();
+        showToast(`${imported.length} تراکنش وارد شد ✓`);
+      }
+    }catch(err){showToast('خطا در خواندن فایل','error');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ─── CLEAR ALL ───────────────────────────────────────────────────
+function clearAll(){
+  document.getElementById('clearall-modal').classList.add('open');
+}
+
+function confirmClearAll(){
+  txs=[];save();updateHeader();renderHome();
+  document.getElementById('clearall-modal').classList.remove('open');
+  showToast('داده‌ها پاک شدند');
+}
+
+// ─── IOS BANNER ──────────────────────────────────────────────────
+function closeBanner(){
+  document.getElementById('ios-banner').style.display='none';
+  localStorage.setItem('pwa_banner_closed','1');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────
+initExpDate();
+updateHeader();
+renderHome();
+
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.navigator.standalone===true;
+if(isIOS&&!isStandalone&&!localStorage.getItem('pwa_banner_closed')){
+  setTimeout(()=>{document.getElementById('ios-banner').style.display='block';},2000);
+}
+
+// Close modal on overlay click
+document.getElementById('edit-modal').addEventListener('click',function(e){
+  if(e.target===this)closeModal();
+});
+</script>
+</body>
+</html>
